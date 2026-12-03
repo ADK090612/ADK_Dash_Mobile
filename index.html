@@ -1593,7 +1593,14 @@
         function showMainApp() {
             document.getElementById('main-app').classList.remove('hidden');
             document.getElementById('bottom-navigation').classList.remove('hidden');
+            updateHomeEditVisibility();
             showHomeEditHint();
+        }
+
+        function updateHomeEditVisibility() {
+            const toggle = document.getElementById('home-edit-toggle');
+            if(!toggle) return;
+            toggle.hidden = document.getElementById('main-app').classList.contains('hidden') || document.getElementById('tab-home').classList.contains('hidden');
         }
 
         /* --- 탭 기능 및 타임라인 정렬 --- */
@@ -1602,6 +1609,7 @@
             setBottomNavScrollHidden(false);
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById('tab-' + tabId).classList.remove('hidden');
+            updateHomeEditVisibility();
             
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             element.classList.add('active');
@@ -1626,6 +1634,7 @@
                 homeTab.classList.remove('home-edit-mode');
                 document.getElementById('home-edit-toggle')?.classList.remove('visible');
                 document.getElementById('home-edit-toggle')?.setAttribute('aria-label', '홈 위젯 편집');
+                document.getElementById('home-edit-toggle')?.setAttribute('aria-pressed', 'false');
                 hideHomeEditTools();
                 setBottomNavEditHidden(false);
                 renderHomeWidgetControls();
@@ -1730,9 +1739,6 @@
         let homeEditHintTimer = null;
         let homeEditToolsTimer = null;
         let homeToggleTimer = null;
-        let homePointerX = -1;
-        let homePointerY = -1;
-        let homePointerType = "mouse";
         let homeEditHintUntil = 0;
         let homeWidgetsReady = false;
         const homeWidgetTitles = ['도서 대출증', '오늘의 요약', '현재 날씨', '오늘의 시간표', '오늘의 급식', '다가오는 학사일정'];
@@ -1798,12 +1804,14 @@
             toggle.className = 'liquid-glass pill';
             toggle.type = 'button';
             toggle.setAttribute('aria-label', '홈 위젯 편집');
+            toggle.setAttribute('aria-pressed', 'false');
             toggle.title = '홈 위젯 편집';
             toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4Z"/></svg>';
             toggle.addEventListener('click', () => {
                 clearTimeout(homeEditHintTimer);
                 document.getElementById('tab-home').classList.toggle('home-edit-mode');
                 const editing = document.getElementById('tab-home').classList.contains('home-edit-mode');
+                toggle.setAttribute('aria-pressed', String(editing));
                 setBottomNavEditHidden(editing);
                 toggle.setAttribute('aria-label', '홈 위젯 편집');
                 toggle.title = '홈 위젯 편집';
@@ -1819,6 +1827,7 @@
                 renderHomeWidgetControls();
             });
             document.body.appendChild(toggle);
+            updateHomeEditVisibility();
 
             const tools = document.createElement('div');
             tools.id = 'home-edit-tools';
@@ -1832,58 +1841,23 @@
             menu.className = 'liquid-glass card p-2 hidden';
             menu.setAttribute('role', 'menu');
             document.body.appendChild(menu);
-            document.addEventListener('pointermove', event => {
-                homePointerX=event.clientX; homePointerY=event.clientY; homePointerType=event.pointerType||homePointerType;
-                const isHomeVisible=!document.getElementById('tab-home').classList.contains('hidden');
-                const inTopRight=event.clientX>=window.innerWidth/2&&event.clientY<=window.innerHeight/2;
-                if(!isHomeVisible||document.getElementById('tab-home').classList.contains('home-edit-mode')) {
-                    clearTimeout(homeToggleTimer);homeEditHintUntil=0;toggle.classList.remove('visible');
-                } else if(event.pointerType==='touch') {
-                    if(inTopRight) showHomeEditToggleForTouch();
-                    else if(Date.now()>=homeEditHintUntil) toggle.classList.remove('visible');
-                } else if(inTopRight) toggle.classList.add('visible');
-                else if(Date.now()>=homeEditHintUntil) toggle.classList.remove('visible');
-            });
+            tools.inert = true;
             document.addEventListener('pointerdown', event => {
                 if(!menu.classList.contains('hidden') && !menu.contains(event.target) && event.target.id !== 'home-widget-add') menu.classList.add('hidden');
-                const isHomeVisible = !document.getElementById('tab-home').classList.contains('hidden');
-                homePointerType=event.pointerType||homePointerType;
-                const inTopRight = event.clientX >= window.innerWidth / 2 && event.clientY <= window.innerHeight / 2;
-                if(isHomeVisible && inTopRight && !document.getElementById('tab-home').classList.contains('home-edit-mode')) {
-                    homePointerX = event.clientX;
-                    homePointerY = event.clientY;
-                    showHomeEditToggleForTouch();
-                }
             });
         }
 
         function showHomeEditHint() {
             ensureHomeEditControls();
             if(!homeWidgetsReady) applyHomeWidgetLayout();
-            const home=document.getElementById('tab-home'), toggle=document.getElementById('home-edit-toggle');
-            if(!home||home.classList.contains('hidden')||home.classList.contains('home-edit-mode')) return;
-            toggle.classList.add('visible');
-            clearTimeout(homeToggleTimer);homeEditHintUntil=Date.now()+3000;
-            homeToggleTimer=setTimeout(()=>{
-                homeEditHintUntil=0;
-                const pointerInTopRight=homePointerType!=='touch'&&homePointerX>=window.innerWidth/2&&homePointerY<=window.innerHeight/2;
-                toggle.classList.toggle('visible',!home.classList.contains('hidden')&&!home.classList.contains('home-edit-mode')&&pointerInTopRight);
-            },3000);
+            updateHomeEditVisibility();
         }
 
-        function showHomeEditToggleForTouch() {
-            const toggle=document.getElementById('home-edit-toggle'),home=document.getElementById('tab-home');
-            if(!toggle||!home||home.classList.contains('home-edit-mode')) return;
-            toggle.classList.add('visible');clearTimeout(homeToggleTimer);homeEditHintUntil=Date.now()+3000;
-            homeToggleTimer=setTimeout(()=>{
-                homeEditHintUntil=0;
-                const pointerInTopRight=homePointerType!=='touch'&&homePointerX>=window.innerWidth/2&&homePointerY<=window.innerHeight/2;
-                toggle.classList.toggle('visible',!home.classList.contains('hidden')&&!home.classList.contains('home-edit-mode')&&pointerInTopRight);
-            },3000);
-        }
+        function showHomeEditToggleForTouch() { updateHomeEditVisibility(); }
         function showHomeEditTools() {
             const tools = document.getElementById('home-edit-tools');
             if(!tools) return;
+            tools.inert = false;
             tools.classList.add('visible');
             clearTimeout(homeEditToolsTimer);
             homeEditToolsTimer = setTimeout(() => {
@@ -1893,7 +1867,8 @@
 
         function hideHomeEditTools() {
             clearTimeout(homeEditToolsTimer);
-            document.getElementById('home-edit-tools')?.classList.remove('visible');
+            const tools = document.getElementById('home-edit-tools');
+            if(tools) { tools.inert = true; tools.classList.remove('visible'); }
             document.getElementById('home-widget-menu')?.classList.add('hidden');
         }
 
@@ -3291,6 +3266,10 @@
             slot.appendChild(eventEl);
         }
         // --- 캘린더 기능 ---
+        const calendarDaysByDate = new Map();
+        const calendarDayRenderKeys = new Map();
+        let calendarRenderedDates = new Set();
+        let calendarSourceKey = null;
         function initCalendar() {
             const now = new Date();
             lastCalendarSettledMonthKey = `${now.getFullYear()}-${now.getMonth()}`;
@@ -3301,6 +3280,8 @@
                 months.push(generateMonthHTML(d.getFullYear(), d.getMonth(), `cal-month-${d.getFullYear()}-${d.getMonth()}`));
             }
             scrollArea.innerHTML = months.join('');
+            calendarDaysByDate.clear(); calendarDayRenderKeys.clear(); calendarRenderedDates.clear(); calendarSourceKey = null;
+            scrollArea.querySelectorAll('.cal-day[data-date]').forEach(day => calendarDaysByDate.set(day.dataset.date, { day, container: day.querySelector('.cal-event-container') }));
             scrollArea.onclick = event => {
                 const pill = event.target.closest('.cal-pill[data-action]');
                 if(pill) {
@@ -3373,51 +3354,63 @@
         function scrollToToday() { scrollToCurrentMonth(); }
 
         function renderCalendarSchedules() {
-            document.querySelectorAll('.cal-event-container').forEach(el => el.replaceChildren());
-
-            const allSchedules = [...neisSchedulesData, ...userCustomSchedules].map((schedule, index) => ({
-                ...schedule,
-                endDate: schedule.endDate || schedule.date,
-                originalIndex: index
-            }));
+            if(!calendarDaysByDate.size) return;
+            const sourceKey = JSON.stringify([neisSchedulesData, userCustomSchedules]);
+            if(sourceKey === calendarSourceKey) return;
             const dateNumber = (dateStr) => {
                 const [year, month, day] = dateStr.split('-').map(Number);
                 return Date.UTC(year, month - 1, day);
             };
-            const durationInDays = schedule => (dateNumber(schedule.endDate) - dateNumber(schedule.date)) / 86400000 + 1;
+            const allSchedules = [...neisSchedulesData, ...userCustomSchedules].map((schedule, index) => ({
+                ...schedule, endDate: schedule.endDate || schedule.date, originalIndex: index,
+                durationDays: dateNumber(schedule.endDate || schedule.date) - dateNumber(schedule.date)
+            }));
             const sortedSchedules = allSchedules.sort((a, b) =>
-                durationInDays(b) - durationInDays(a) ||
+                b.durationDays - a.durationDays ||
                 a.date.localeCompare(b.date) ||
                 a.originalIndex - b.originalIndex
             );
             const calendarColors = ['green', 'blue', 'purple', 'amber'];
-            const assignedSchedules = [];
-            sortedSchedules.forEach(schedule => {
-                const overlappingColors = new Set(assignedSchedules
-                    .filter(other => schedule.date <= other.endDate && other.date <= schedule.endDate)
-                    .map(other => other.colorIndex));
-                let colorIndex = calendarColors.findIndex((_, index) => !overlappingColors.has(index));
-                if(colorIndex < 0) colorIndex = assignedSchedules.length % calendarColors.length;
+            // A union of date ranges per color preserves the original priority and colors
+            // without scanning every previously assigned schedule for every new one.
+            const coverage = calendarColors.map(() => []);
+            const rangeIndex = (ranges, date) => {
+                let low = 0, high = ranges.length;
+                while(low < high) { const middle = (low + high) >>> 1; if(ranges[middle].end < date) low = middle + 1; else high = middle; }
+                return low;
+            };
+            sortedSchedules.forEach((schedule, index) => {
+                let colorIndex = coverage.findIndex(ranges => { const at = rangeIndex(ranges, schedule.date); return at === ranges.length || ranges[at].start > schedule.endDate; });
+                if(colorIndex < 0) colorIndex = index % calendarColors.length;
                 schedule.colorIndex = colorIndex;
-                assignedSchedules.push(schedule);
+                const ranges = coverage[colorIndex], at = rangeIndex(ranges, schedule.date);
+                let start = schedule.date, end = schedule.endDate, count = 0;
+                while(at + count < ranges.length && ranges[at + count].start <= end) { start = start < ranges[at + count].start ? start : ranges[at + count].start; end = end > ranges[at + count].end ? end : ranges[at + count].end; count++; }
+                ranges.splice(at, count, { start, end });
             });
 
             const entriesByDate = new Map();
+            const visibleDates = [...calendarDaysByDate.keys()];
+            const firstVisibleDate = visibleDates[0], lastVisibleDate = visibleDates[visibleDates.length - 1];
             sortedSchedules.forEach(schedule => {
-                const cursor = new Date(`${schedule.date}T00:00:00`);
-                const lastDate = new Date(`${schedule.endDate}T00:00:00`);
+                const from = schedule.date < firstVisibleDate ? firstVisibleDate : schedule.date;
+                const to = schedule.endDate > lastVisibleDate ? lastVisibleDate : schedule.endDate;
+                const cursor = new Date(`${from}T00:00:00`);
+                const lastDate = new Date(`${to}T00:00:00`);
                 for(; cursor <= lastDate; cursor.setDate(cursor.getDate() + 1)) {
                     const dateStr = formatDate(cursor);
-                    const dayEl = document.querySelector(`.cal-day[data-date="${dateStr}"]`);
-                    if(!dayEl) continue;
+                    if(!calendarDaysByDate.has(dateStr)) continue;
                     if(!entriesByDate.has(dateStr)) entriesByDate.set(dateStr, []);
                     entriesByDate.get(dateStr).push({ schedule, dateStr });
                 }
             });
 
-            entriesByDate.forEach((entries, dateStr) => {
-                const dayEl = document.querySelector(`.cal-day[data-date="${dateStr}"]`);
-                const container = dayEl?.querySelector('.cal-event-container');
+            const dirtyDates = new Set([...calendarRenderedDates, ...entriesByDate.keys()]);
+            dirtyDates.forEach(dateStr => {
+                const entries = entriesByDate.get(dateStr) || [];
+                const renderedKey = JSON.stringify([entries.length, entries.slice(0,2).map(({schedule}) => [schedule.title,schedule.date,schedule.endDate,schedule.id,!!schedule.isNeis,schedule.colorIndex])]);
+                if(calendarDayRenderKeys.get(dateStr) === renderedKey) return;
+                const { day: dayEl, container } = calendarDaysByDate.get(dateStr) || {};
                 if(!container) return;
                 dayEl.classList.toggle('has-multiple-events', entries.length > 1);
                 dayEl.classList.toggle('has-overflow-events', entries.length > 2);
@@ -3451,8 +3444,11 @@
                 if(overflowCount > 0) {
                     const more = document.createElement('div'); more.className = 'cal-pill cal-pill-more single'; more.setAttribute('aria-label', `추가 일정 ${overflowCount}개`); more.textContent = `+${overflowCount}`; pills.appendChild(more);
                 }
-                container.appendChild(pills);
+                container.replaceChildren(pills);
+                calendarDayRenderKeys.set(dateStr, renderedKey);
             });
+            calendarRenderedDates = new Set(entriesByDate.keys());
+            calendarSourceKey = sourceKey;
         }
         function handleDayClick(dateStr) { openScheduleModal(new Date(dateStr)); }
 
@@ -3461,7 +3457,15 @@
             return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
         }
 
+        let scheduleModalHideTimer = 0;
+        let scheduleModalAnimationTimer = 0;
+        function animateScheduleModal(modal) {
+            clearTimeout(scheduleModalAnimationTimer);
+            modal.classList.add('schedule-modal-animating');
+            scheduleModalAnimationTimer = setTimeout(() => modal.classList.remove('schedule-modal-animating'), 350);
+        }
         function openScheduleModal(date, editId = null) {
+            clearTimeout(scheduleModalHideTimer);
             selectedModalDate = date;
             document.getElementById('modal-date-title').textContent = `${date.getFullYear()}년 ${date.getMonth()+1}월 ${date.getDate()}일`;
             
@@ -3485,15 +3489,17 @@
             renderModalScheduleList();
             
             const modal = document.getElementById('schedule-modal');
+            animateScheduleModal(modal);
             modal.classList.remove('hidden');
             setTimeout(() => modal.classList.remove('opacity-0'), 10);
         }
 
         function closeScheduleModal() {
             const modal = document.getElementById('schedule-modal');
+            animateScheduleModal(modal);
             modal.classList.add('opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-            renderTimelineSchedules(selectedModalDate); renderCalendarSchedules();
+            clearTimeout(scheduleModalHideTimer);
+            scheduleModalHideTimer = setTimeout(() => modal.classList.add('hidden'), 300);
         }
 
         function renderModalScheduleList() {

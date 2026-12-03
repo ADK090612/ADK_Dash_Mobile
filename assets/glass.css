@@ -28,24 +28,31 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 
 /* The CSS material is also the fallback for reduced motion or unavailable WebGL2. */
 .glass-control {
+    --glass-material: var(--control-fill);
     position: relative;
     isolation: isolate;
     border: 1px solid var(--control-border);
-    background-color: var(--control-fill);
+    background-color: var(--glass-material);
     background-image: linear-gradient(145deg, rgba(255,255,255,.14), transparent 42%, rgba(191,216,255,.045) 72%, rgba(255,255,255,.12));
     box-shadow: 0 7px 20px var(--control-shadow);
     -webkit-backdrop-filter: blur(12px) saturate(155%);
     backdrop-filter: blur(12px) saturate(155%);
     transition: background-color .18s ease, box-shadow .18s ease, backdrop-filter .18s ease;
 }
+.glass-control.glass-refractive { background-color: var(--glass-material) !important; }
 .glass-button {
+    background-color: var(--glass-material) !important;
     border-radius: 9999px;
     min-height: 40px;
     transition: background-color .2s, box-shadow .2s, scale .32s cubic-bezier(.2,.8,.2,1.3);
 }
-.glass-button:hover { background-color: rgba(190,211,255,.2); }
+.glass-button:hover { filter: brightness(1.04); }
 .glass-button:active { scale: .97; }
 .glass-button:disabled { opacity: .55; cursor: default; }
+.glass-button[aria-pressed="true"] { --glass-material: rgba(255,255,255,.2); }
+:root[data-theme="light"] .glass-button[aria-pressed="true"] { --glass-material: rgba(45,60,82,.1); }
+.glass-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; pointer-events: none; }
+#home-edit-toggle { opacity: 1; pointer-events: auto; transform: none; }
 .glass-button:focus-visible, .nav-item:focus-visible, .theme-choice:focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 4px;
@@ -74,6 +81,7 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     backdrop-filter: blur(20px) saturate(165%);
     transition: transform .42s cubic-bezier(.22,.68,0,1.05), opacity .28s ease, background-color .18s ease, box-shadow .18s ease, backdrop-filter .18s ease;
 }
+:root[data-theme="light"] .bottom-nav.glass-control { background: rgba(245,247,253,.84); box-shadow: 0 10px 30px rgba(35,44,62,.16); }
 .nav-item, .nav-item.active,
 :root[data-theme="light"] .nav-item, :root[data-theme="light"] .nav-item.active {
     min-width: 0; min-height: 60px; padding: 8px 16px; gap: 4px;
@@ -82,10 +90,13 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 }
 .nav-item svg { width: 24px; height: 24px; flex-shrink: 0; }
 .nav-item span { font-weight: 400; white-space: nowrap; }
+:root[data-theme="light"] .nav-item { color: #59616f; }
+:root[data-theme="light"] .nav-item.active { color: #fff; }
 #nav-indicator {
+    --glass-material: rgba(0,0,0,.4);
     top: 8px;
     bottom: 8px;
-    background: rgba(0,0,0,.4);
+    background: var(--glass-material);
     border: 1px solid transparent;
     box-shadow: none;
     -webkit-backdrop-filter: none;
@@ -94,13 +105,14 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     isolation: isolate;
     overflow: visible;
 }
-:root[data-theme="light"] #nav-indicator { background: rgba(0,0,0,.4); border-color: transparent; box-shadow: none; }
+:root[data-theme="light"] #nav-indicator { --glass-material: rgba(36,37,40,.62); background: var(--glass-material); border-color: transparent; box-shadow: none; }
 #nav-indicator.dragging { transition: scale .16s, background-color .18s ease, box-shadow .18s ease; scale: 1.035 1.1; }
 .theme-picker.glass-control { border-radius: 9999px; }
 .theme-picker.share-toggle-picker { background: var(--control-fill); border-color: var(--control-border); }
 .theme-picker .theme-picker-indicator {
+    --glass-material: var(--lens-fill);
     position: absolute;
-    background: var(--lens-fill);
+    background: var(--glass-material);
     border: 1px solid transparent;
     box-shadow: 0 1px 4px var(--control-shadow);
     isolation: isolate;
@@ -119,6 +131,7 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 :root[data-theme="light"] .share-toggle-picker .theme-choice[aria-pressed="true"],
 :root[data-theme="light"] .share-toggle-picker.is-off .theme-choice[aria-pressed="true"] { color: #202b3d; }
 .theme-choice { min-height: 36px; font-weight: 600; }
+.theme-choice[aria-pressed="true"] { color: var(--control-text); }
 .share-toggle-picker .theme-choice { min-height: 32px; }
 .action-button.date-stepper-arrow, .action-button.date-stepper-today { background: rgba(255,255,255,.075); box-shadow: none; }
 .date-stepper-label { font-variant-numeric: tabular-nums; }
@@ -154,7 +167,13 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 }
 :root[data-theme="light"] #setup-form input, :root[data-theme="light"] #setup-form select { background-color: rgba(255,255,255,.55); border-color: rgba(83,102,135,.18); }
 #setup-form button { border-radius: 9999px; min-height: 50px; }
-#setup-form .glass-primary { color: #15213a; background-color: rgba(245,249,255,.9); }
+#setup-form .glass-primary { --glass-material: rgba(245,249,255,.9); color: #15213a; background-color: var(--glass-material); }
+
+/* Match the schedule editor's .36s expansion and .24s content fade. */
+#home-edit-tools { gap: 0; opacity: 1; transform: none; }
+#home-edit-tools .home-edit-tool { width: 0; height: 44px; min-width: 0; padding: 0; margin-left: 0; border-width: 0; opacity: 0; transform: scale(.72); overflow: hidden; pointer-events: none; visibility: hidden; transition: width .36s ease, margin .36s ease, opacity .24s ease, transform .36s ease, visibility 0s .36s; }
+#home-edit-tools.visible .home-edit-tool { width: 44px; margin-left: 8px; opacity: 1; transform: scale(1); pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.schedule-modal-animating { will-change: opacity; }
 #school-search-results { top: calc(100% + 4px); margin-top: 0; border-radius: 22px; padding: 5px; }
 #school-search-results button { border-radius: 18px; border-bottom: 0; text-align: left; }
 @media (max-height: 740px) { #onboarding-screen { justify-content: flex-start; } #welcome-text { margin-bottom: 18px; } #setup-form { padding: 20px; gap: 11px; } }
@@ -174,7 +193,7 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .liquid-glass { box-shadow: 0 8px 28px var(--control-shadow); }
 
 @media (prefers-reduced-motion: reduce) {
-    .glass-control, .glass-canvas, .glass-button, #nav-indicator, .theme-picker .theme-picker-indicator { transition: none !important; }
+    .glass-control, .glass-canvas, .glass-button, #nav-indicator, .theme-picker .theme-picker-indicator, #home-edit-tools .home-edit-tool { transition: none !important; }
     .glass-button:active, #nav-indicator.dragging, .theme-picker[data-glass-held] .theme-picker-indicator { scale: 1; }
     .glow-circle { animation: none; opacity: .2; }
 }

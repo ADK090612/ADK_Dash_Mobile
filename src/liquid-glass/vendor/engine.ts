@@ -13,8 +13,8 @@
 // `prefers-reduced-motion` freezes every spring at its target.
 // If WebGL2 is missing or the context is lost, every surface falls back to plain CSS.
 //
-// COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
-// from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
+// ADK extension: optional refracted foreground for icons and labels. Other optics
+// retain the upstream defaults. MIT — https://github.com/bilalgursen/liquid-glass
 
 export type Rgb = [number, number, number]
 export type Rgba = [number, number, number, number]
@@ -100,6 +100,8 @@ export type GlassLens = {
   outline?: { color: Rgb; alpha: number; width: number }
   /** Textured lens: paints what lies beneath and bends it. */
   refraction?: {
+    /** ADK: bend the foreground with the lens, compositing it after frost and lighting. */
+    refractFront?: boolean
     /**
      * Return `false` when both layers came out exactly as the last time, colours included: they
      * are not uploaded again, not even on a frame that re-read sizes and colours.
@@ -834,6 +836,7 @@ uniform float uBorderWidth, uBorderAlpha;
 uniform vec4 uOutline;
 uniform float uOutlineWidth;
 uniform sampler2D uBack, uFront;
+uniform float uRefractFront;
 uniform float uTextured, uRefract, uMag, uDisp, uBlurCenter, uBlurEdge, uBlurShift, uFrost, uFrostBlur, uFrostMix;
 uniform float uFrostEdge, uSaturation, uBendCurve, uEdgeBand;
 uniform vec2 uRadial;
@@ -1241,6 +1244,7 @@ void main() {
   vec2 dir = normalize(vec2(shape(local + vec2(e, 0.0)) - dist, shape(local + vec2(0.0, e)) - dist) + 1e-6);
 
   vec3 glass;
+  vec2 frontUv = gl_FragCoord.xy / uSize;
   if (uTextured > 0.5 && uBezel.x > 0.0) {
     // Bezel bend (Glisse's optics, MIT). uBezel: the bevel's width, the pull at the very edge
     // (design units), the zoom, and how far apart the colours are read along the pull.
@@ -1324,6 +1328,8 @@ void main() {
     float split = uDisp * 0.35 * (1.0 - own);
     float lod = max(mix(uBlurCenter, uBlurEdge, pow(bendEdge, 1.3)) + blurShift, 0.0);
     vec2 at = uCenter + magnified;
+    // Glyphs use a gentler bend so strokes stay inside the moving lens at its edge.
+    frontUv = toUv(at + bend * 0.2);
     if (frostBlur > 0.0 && dist < frostReach) {
       // Frosted (inside the glass only: outside, nothing of it shows). The frost hides the
       // colour split, so one bent point is enough; uFrostMix lets the sharp bend show through.
@@ -1507,8 +1513,10 @@ void main() {
   // ...and the line of a blob with its own glass, in its own shade.
   glass = mix(glass, vec3(uBlobLine.w), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
   vec4 col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
-  // Front layer (selected labels) sits on the frosted pill and fades as the lens clears.
-  vec4 fg = texture(uFront, gl_FragCoord.xy / uSize) * mask * cover * uFrost * step(0.5, uTextured);
+  // ADK: glyphs can follow the same bend without being blurred or washed out by frost.
+  vec2 glyphUv = uRefractFront > 0.5 ? frontUv : gl_FragCoord.xy / uSize;
+  float glyphCover = uRefractFront > 0.5 ? 1.0 : uFrost;
+  vec4 fg = texture(uFront, glyphUv) * mask * cover * glyphCover * step(0.5, uTextured);
   outColor = fg + col * (1.0 - fg.a);
 }
 `
@@ -2350,6 +2358,7 @@ function createEngine(): GlassEngine | null {
       set('uReach', 0)
     }
     set('uTextured', r ? 1 : 0)
+    set('uRefractFront', r?.refractFront ? 1 : 0)
     set('uRefract', r?.refract ?? 0)
     set('uMag', r?.magnify ?? 0)
     set('uDisp', r?.dispersion ?? 0)
