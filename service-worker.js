@@ -1,5 +1,5 @@
 /* Bump this version whenever a precached file changes. */
-const VERSION = '2026-12-03-1';
+const VERSION = '2026-12-03-2';
 const CACHE_PREFIX = `adk-dashboard:${self.registration.scope}:`;
 const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
 const APP_URL = new URL('./', self.registration.scope).href;

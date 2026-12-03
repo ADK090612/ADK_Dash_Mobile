@@ -47,10 +47,11 @@ function start() {
         if (views.has(host) || host.matches('.nav-item,.theme-choice') || host.closest('#school-search-results')) return;
         const button = host.matches('button');
         const lens = host.matches('#nav-indicator,.theme-picker-indicator');
+        const navigationLens = host.id === 'nav-indicator';
         host.classList.add('glass-control');
         if (button) host.classList.add('glass-button');
-        // A slider's track stays CSS; only its moving thumb becomes a refracting lens.
-        if (host.matches('.theme-picker')) return;
+        // Navigation and slider tracks stay CSS; only a moving thumb refracts.
+        if (host.matches('.bottom-nav,.theme-picker')) return;
         if (!engine) return;
         // Modal buttons may be cloned by the dashboard; their old canvas has no live view.
         host.querySelectorAll(':scope > .glass-canvas').forEach(canvas => canvas.remove());
@@ -91,7 +92,9 @@ function start() {
                     canvas.hidden = true;
                     return false;
                 }
-                const target = held || view.held ? 1 : 0;
+                const target = navigationLens
+                    ? (host.classList.contains('dragging') ? 1 : 0)
+                    : held || view.held ? 1 : 0;
                 const moving = stepSpring(press, target, SPRINGS.press, dt);
                 // Readable CSS at rest. Actual refraction appears only for a press, slide or transition.
                 const now = performance.now();
@@ -154,7 +157,7 @@ function start() {
                     refraction: {
                         refract: lens ? 37 : 30, magnify: .03, dispersion: .08,
                         blurCenter: .2, blurEdge: .5, frost: opacity,
-                        blur: host.matches('.bottom-nav') ? 16 : lens ? 3 : 5, blurMix: 1,
+                        blur: lens ? 3 : 5, blurMix: 1,
                         paint(back) {
                             const rect = host.getBoundingClientRect();
                             const key = `${Math.round(rect.left)}:${Math.round(rect.top)}:${width}:${height}:${light}`;

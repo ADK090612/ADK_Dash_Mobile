@@ -1701,14 +1701,16 @@
                 dragStartX = event.clientX;
                 dragStartLeft = indicator.offsetLeft;
                 lastNavItemUnderPointer = activeItem;
-                indicator.classList.add('dragging');
                 nav.setPointerCapture(event.pointerId);
                 event.preventDefault();
             });
             nav.addEventListener('pointermove', (event) => {
                 if(event.pointerId !== activePointerId) return;
-                const maxLeft = nav.clientWidth - indicator.offsetWidth - 8;
-                const nextLeft = Math.max(8, Math.min(maxLeft, dragStartLeft + event.clientX - dragStartX));
+                if(Math.abs(event.clientX - dragStartX) <= 4 && !indicator.classList.contains('dragging')) return;
+                indicator.classList.add('dragging');
+                const padding = parseFloat(getComputedStyle(nav).paddingLeft) || 0;
+                const maxLeft = nav.clientWidth - indicator.offsetWidth - padding;
+                const nextLeft = Math.max(padding, Math.min(maxLeft, dragStartLeft + event.clientX - dragStartX));
                 indicator.style.left = `${nextLeft}px`;
                 selectNavItemAt(event.clientX);
             });
