@@ -1200,11 +1200,13 @@
             const button=document.getElementById('timetable-action-edit'); const content=document.getElementById('timetable-content'); const title=document.getElementById('timetable-title');
             const actions=document.getElementById('timetable-actions'), nav=document.getElementById('bottom-navigation');
             actions?.classList.toggle('timetable-editing',timetableEditMode);
+            actions?.querySelectorAll('.timetable-action-add,.timetable-action-share').forEach(action => { action.inert = timetableEditMode; });
             setBottomNavEditHidden(timetableEditMode);
             if(timetableEditMode) closeTimetableShareMenu();
             button.setAttribute('aria-pressed',String(timetableEditMode)); animateScheduleTitle(title,timetableEditMode?'스케줄 편집':'일일 스케줄');
             button.title=timetableEditMode?'편집 완료':'과목 수정'; button.setAttribute('aria-label',button.title);
-            button.innerHTML=timetableEditMode
+            const iconHost = button.querySelector(':scope > .glass-content') || button;
+            iconHost.innerHTML=timetableEditMode
                 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
                 : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4Z"/></svg>';
             content.classList.toggle('timetable-subject-edit-mode',timetableEditMode);
@@ -1989,12 +1991,20 @@
         function renderHomeWidgetControls() {
             const home = document.getElementById('tab-home');
             if(!home) return;
-            home.querySelectorAll('.home-widget-controls').forEach(controls => controls.remove());
-            if(!home.classList.contains('home-edit-mode')) return;
+            const editing = home.classList.contains('home-edit-mode');
+            home.querySelectorAll('.home-widget-controls').forEach(controls => { controls.hidden = !editing; });
             const widgets = getHomeWidgets().filter(widget => !widget.hidden);
             widgets.forEach((widget, index) => {
+                const existing = widget.querySelector(':scope > .home-widget-controls');
+                if(existing) {
+                    existing.hidden = !editing;
+                    const arrows = existing.querySelectorAll('.home-widget-move');
+                    arrows[0].disabled = index === 0; arrows[1].disabled = index === widgets.length - 1;
+                    return;
+                }
                 const controls = document.createElement('div');
                 controls.className = 'home-widget-controls';
+                controls.hidden = !editing;
                 const remove = document.createElement('button');
                 remove.type = 'button'; remove.className = 'home-widget-remove';
                 remove.setAttribute('aria-label', `${widget.dataset.homeWidgetTitle} 숨기기`);

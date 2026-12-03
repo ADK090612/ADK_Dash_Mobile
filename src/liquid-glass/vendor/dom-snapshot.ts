@@ -540,10 +540,14 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
   if (w < 1 || h < 1) return
   const pad = Math.ceil(blurPx * scale * 3)
   scratch ??= document.createElement('canvas')
-  scratch.width = w + 2 * pad
-  scratch.height = h + 2 * pad
-  const copy = scratch.getContext('2d')
+  const sw = w + 2 * pad, sh = h + 2 * pad
+  if (scratch.width !== sw || scratch.height !== sh) {
+    scratch.width = sw
+    scratch.height = sh
+  }
+  const copy = scratch.getContext('2d', { willReadFrequently: true })
   if (!copy) return
+  copy.clearRect(0, 0, sw, sh)
   copy.imageSmoothingEnabled = false
   copy.drawImage(ctx.canvas, left, top, w, h, pad, pad, w, h)
   copy.drawImage(scratch, pad, pad, 1, h, 0, pad, pad, h)

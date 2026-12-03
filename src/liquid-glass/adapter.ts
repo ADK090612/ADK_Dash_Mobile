@@ -96,8 +96,10 @@ function start() {
         let rendering = false;
         let fadingUntil = 0;
         let fadeTimer = 0;
+        let stopMotion: (() => void) | undefined;
         const backdropCanvas = document.createElement('canvas');
-        const backdropContext = backdropCanvas.getContext('2d');
+        // Capture buffers are read back into WebGL, so keep their small raster work off the compositor GPU.
+        const backdropContext = backdropCanvas.getContext('2d', { willReadFrequently: true });
         let backdropBox: { left: number; top: number; right: number; bottom: number } | null = null;
         let backdropAt = -Infinity, backdropVersion = -1, backdropScene = '';
         const releaseBackdrop = () => { backdropCanvas.width = 0; backdropCanvas.height = 0; backdropBox = null; };
@@ -244,8 +246,13 @@ function start() {
                                     left: Math.floor(Math.min(track.left,region.left) - 24), top: Math.floor(Math.min(track.top,region.top) - 24),
                                     right: Math.ceil(Math.max(track.right,region.right) + 24), bottom: Math.ceil(Math.max(track.bottom,region.bottom) + 24)
                                 };
-                                backdropCanvas.width = Math.ceil((backdropBox.right - backdropBox.left) * dpr);
-                                backdropCanvas.height = Math.ceil((backdropBox.bottom - backdropBox.top) * dpr);
+                                const rasterWidth = Math.ceil((backdropBox.right - backdropBox.left) * dpr);
+                                const rasterHeight = Math.ceil((backdropBox.bottom - backdropBox.top) * dpr);
+                                if (backdropCanvas.width !== rasterWidth || backdropCanvas.height !== rasterHeight) {
+                                    backdropCanvas.width = rasterWidth; backdropCanvas.height = rasterHeight;
+                                }
+                                backdropContext.setTransform(1,0,0,1,0,0);
+                                backdropContext.clearRect(0,0,backdropCanvas.width,backdropCanvas.height);
                                 backdropContext.setTransform(dpr,0,0,dpr,0,0);
                                 backdropContext.fillStyle = light ? '#edf1f7' : '#06090e';
                                 backdropContext.fillRect(0,0,backdropCanvas.width/dpr,backdropCanvas.height/dpr);
@@ -277,10 +284,14 @@ function start() {
         };
         // Follow CSS indicator movement for its finite transition, then let the renderer sleep.
         const onTransition = (event: TransitionEvent) => {
+            // Toolbar reveal animations only move their existing CSS surfaces. A button
+            // refracts on press; a lens additionally refracts while its selection moves.
+            if (!lens) return;
             if (event.target !== host || !['left', 'width', 'transform', 'opacity'].includes(event.propertyName)) return;
             motionUntil = performance.now() + 550;
             let elapsed = 0;
-            engine.drive(dt => { elapsed += dt; view.dirty = true; return elapsed < .55; });
+            stopMotion?.();
+            stopMotion = engine.drive(dt => { elapsed += dt; view.dirty = true; return elapsed < .55; });
         };
         const attributes = new MutationObserver(() => { view.dirty = true; view.repaint = true; engine.wake(); });
         attributes.observe(host, { attributes: true, attributeFilter: ['class', 'style', 'aria-pressed'] });
@@ -290,6 +301,7 @@ function start() {
         host.addEventListener('transitionrun', onTransition);
         views.set(host, { view, active: () => rendering || persistentGlass, release: releaseBackdrop, dispose() {
             releaseBackdrop();
+            stopMotion?.();
             clearTimeout(fadeTimer);
             clearGlyphMasks();
             engine.remove(view);

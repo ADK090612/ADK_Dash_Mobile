@@ -169,10 +169,18 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 #setup-form button { border-radius: 9999px; min-height: 50px; }
 #setup-form .glass-primary { --glass-material: rgba(245,249,255,.9); color: #15213a; background-color: var(--glass-material); }
 
-/* Match the schedule editor's .36s expansion and .24s content fade. */
-#home-edit-tools { gap: 0; opacity: 1; transform: none; }
-#home-edit-tools .home-edit-tool { width: 0; height: 44px; min-width: 0; padding: 0; margin-left: 0; border-width: 0; opacity: 0; transform: scale(.72); overflow: hidden; pointer-events: none; visibility: hidden; transition: width .36s ease, margin .36s ease, opacity .24s ease, transform .36s ease, visibility 0s .36s; }
-#home-edit-tools.visible .home-edit-tool { width: 44px; margin-left: 8px; opacity: 1; transform: scale(1); pointer-events: auto; visibility: visible; transition-delay: 0s; }
+/* Keep raster and layout sizes fixed while the toolbar moves on the compositor. */
+#home-edit-tools { gap: 8px; opacity: 1; transform: none; }
+#home-edit-tools .home-edit-tool { width: 44px; height: 44px; min-width: 44px; padding: 0; margin: 0; border-width: 0; opacity: 0; transform: translateX(var(--edit-collapse-x)) scale(.72); pointer-events: none; visibility: hidden; transition: transform .36s ease, opacity .24s ease, visibility 0s .36s; }
+#home-widget-add { --edit-collapse-x: 106px; }
+#home-widget-done { --edit-collapse-x: 54px; }
+#home-edit-tools.visible .home-edit-tool { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; visibility: visible; transition-delay: 0s; }
+#timetable-actions, #timetable-actions.timetable-editing { gap: 8px; pointer-events: none; transition: none; }
+#timetable-actions .home-edit-tool { width: 44px; height: 44px; min-width: 44px; flex: 0 0 44px; pointer-events: auto; transition: transform .36s ease, opacity .24s ease, visibility 0s; }
+#timetable-actions.timetable-editing .timetable-action-add,
+#timetable-actions.timetable-editing .timetable-action-share { width: 44px; height: 44px; min-width: 44px; flex: 0 0 44px; padding: 0; margin: 0; border-width: 0; opacity: 0; pointer-events: none; visibility: hidden; transition: transform .36s ease, opacity .24s ease, visibility 0s .36s; }
+#timetable-actions.timetable-editing .timetable-action-add { transform: translateX(104px) scale(.72); }
+#timetable-actions.timetable-editing .timetable-action-share { transform: translateX(52px) scale(.72); }
 .schedule-modal-animating { will-change: opacity; }
 #school-search-results { top: calc(100% + 4px); margin-top: 0; border-radius: 22px; padding: 5px; }
 #school-search-results button { border-radius: 18px; border-bottom: 0; text-align: left; }
@@ -193,7 +201,7 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .liquid-glass { box-shadow: 0 8px 28px var(--control-shadow); }
 
 @media (prefers-reduced-motion: reduce) {
-    .glass-control, .glass-canvas, .glass-button, #nav-indicator, .theme-picker .theme-picker-indicator, #home-edit-tools .home-edit-tool { transition: none !important; }
+    .glass-control, .glass-canvas, .glass-button, #nav-indicator, .theme-picker .theme-picker-indicator, #home-edit-tools .home-edit-tool, #timetable-actions .home-edit-tool { transition: none !important; }
     .glass-button:active, #nav-indicator.dragging, .theme-picker[data-glass-held] .theme-picker-indicator { scale: 1; }
     .glow-circle { animation: none; opacity: .2; }
 }
