@@ -2,16 +2,23 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light">
-    <meta name="theme-color" content="#111827"><link rel="manifest" href="./manifest.json"><link rel="icon" href="https://adk090612.github.io/cast_standby/icon.png" type="image/png">
+    <meta name="theme-color" content="#111827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ADK 대시보드">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/icon-180.png">
     <title>ADK 대시보드</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/tailwind.css">
+    <link rel="preload" href="./assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
     
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <script src="./assets/vendor/html5-qrcode-2.3.8.min.js" type="text/javascript"></script>
+    <script src="./assets/vendor/JsBarcode-3.11.0.all.min.js"></script>
 
     <style>
         :root {
@@ -26,7 +33,7 @@
 
         @supports (height: 100dvh) { :root { --app-height: 100dvh; } }
         body {
-            font-family: 'Gowun Dodum', sans-serif;
+            font-family: 'Pretendard', sans-serif;
             background-color: #000000;
             color: white;
             margin: 0;
@@ -395,6 +402,9 @@
         #timeline-wrapper .time-slot { border-top: 1px solid rgba(255,255,255,.14) !important; }
         :root[data-theme="light"] #timeline-wrapper .time-slot { border-top-color: rgba(45,60,82,.12) !important; }
 </style>
+    <link rel="stylesheet" href="./assets/glass.css">
+    <script src="./assets/glass.js" defer></script>
+    <script src="./assets/pwa.js" defer></script>
     <script>
         try { const initialTheme = localStorage.getItem('adkTheme') === 'light' ? 'light' : 'dark'; document.documentElement.dataset.theme = initialTheme; } catch (error) {}
     </script>
@@ -446,31 +456,31 @@
         <div id="welcome-text" class="text-4xl font-bold mb-12 tracking-tight drop-shadow-lg">환영합니다</div>
         <div id="setup-form" class="w-full max-w-sm liquid-glass card p-6 flex flex-col gap-4 opacity-0 transition-opacity duration-500 translate-y-4">
             <h2 class="text-xl font-semibold mb-2">기본 정보 설정</h2>
-            <input type="text" id="input-name" placeholder="이름" class="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-white/50 transition">
+            <input type="text" id="input-name" aria-label="이름" autocomplete="given-name" placeholder="이름" class="w-full bg-white/10 border border-white/20 rounded-full px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-white/50 transition">
             
             <div class="relative w-full flex flex-col gap-1">
                 <div class="flex gap-2 w-full">
-                    <input type="text" id="input-school" placeholder="학교명 검색" class="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-white/50 transition">
-                    <button onclick="searchSchool()" class="shrink-0 bg-white/20 hover:bg-white/30 text-white rounded-2xl px-4 font-bold transition whitespace-nowrap">검색</button>
+                    <input type="text" id="input-school" aria-label="학교명 검색" autocomplete="off" placeholder="학교명 검색" class="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-full px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-white/50 transition">
+                    <button onclick="searchSchool()" class="shrink-0 bg-white/20 hover:bg-white/30 text-white rounded-full px-4 font-bold transition whitespace-nowrap">검색</button>
                 </div>
                 <div id="school-search-results" class="absolute top-[52px] left-0 w-full mt-1 bg-black/90 backdrop-blur-md border border-white/20 rounded-xl overflow-hidden z-50 hidden max-h-48 overflow-y-auto hide-scrollbar"></div>
             </div>
 
             <div class="flex gap-2">
-                <select id="input-grade" class="flex-1 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white focus:outline-none appearance-none">
+                <select id="input-grade" aria-label="학년" class="flex-1 bg-white/10 border border-white/20 rounded-full px-4 py-3 text-white focus:outline-none appearance-none">
                     <option value="" disabled selected class="text-black">학년</option>
                     <option value="1" class="text-black">1학년</option>
                     <option value="2" class="text-black">2학년</option>
                     <option value="3" class="text-black">3학년</option>
                 </select>
-                <select id="input-class" class="flex-1 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white focus:outline-none appearance-none">
+                <select id="input-class" aria-label="반" class="flex-1 bg-white/10 border border-white/20 rounded-full px-4 py-3 text-white focus:outline-none appearance-none">
                     <option value="" disabled selected class="text-black">반</option>
                 </select>
             </div>
-            <select id="input-number" class="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white focus:outline-none appearance-none">
+            <select id="input-number" aria-label="번호" class="w-full bg-white/10 border border-white/20 rounded-full px-4 py-3 text-white focus:outline-none appearance-none">
                 <option value="" disabled selected class="text-black">번호</option>
             </select>
-            <button onclick="saveUserInfo()" class="mt-4 w-full bg-white text-black pill py-4 font-bold text-lg hover:bg-gray-200 active:scale-95 transition-all shadow-lg">시작하기</button>
+            <button onclick="saveUserInfo()" class="glass-primary mt-4 w-full bg-white text-black pill py-4 font-bold text-lg hover:bg-gray-200 active:scale-95 transition-all shadow-lg">시작하기</button>
         </div>
     </div>
 
@@ -667,6 +677,15 @@
                 </div>
                 
 
+                <section class="liquid-glass card p-5 anim-box d-3" aria-labelledby="pwa-title">
+                    <h3 id="pwa-title" class="font-semibold">앱 설치 및 오프라인</h3>
+                    <p id="pwa-status" class="text-white/60 text-xs mt-2 leading-relaxed" role="status" aria-live="polite">오프라인 사용을 준비하고 있어요…</p>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <button type="button" id="pwa-install" class="action-button px-4 py-2 text-sm font-semibold">홈 화면에 추가</button>
+                        <button type="button" id="pwa-check-update" class="action-button px-4 py-2 text-sm" disabled>업데이트 확인</button>
+                    </div>
+                </section>
+
                 <button onclick="resetData()" class="w-full liquid-glass card p-4 text-red-300 font-bold text-lg bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/30 anim-box d-3">
                     모든 설정 초기화
                 </button>
@@ -674,7 +693,13 @@
         </div>
     </div>
 
-    <nav id="bottom-navigation" class="bottom-nav liquid-glass pill hidden">
+    <div id="pwa-offline-status" class="pwa-connection" role="status" aria-live="polite" hidden>오프라인 · 저장된 정보를 표시합니다</div>
+    <aside id="pwa-update-notice" class="pwa-update" role="status" aria-live="polite" hidden>
+        <span>새 버전이 준비되었어요.</span>
+        <button type="button" id="pwa-apply-update" class="action-button px-4 py-2 font-semibold">업데이트</button>
+    </aside>
+
+    <nav id="bottom-navigation" aria-label="주 메뉴" class="bottom-nav liquid-glass pill hidden">
         <div id="nav-indicator"></div>
         <button class="nav-item active" onclick="switchTab('home', this)">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -1257,14 +1282,14 @@
             entries.sort((a,b)=>(Number(a.sh)||0)*60+(Number(a.sm)||0)-((Number(b.sh)||0)*60+(Number(b.sm)||0)));
             const canvas=document.createElement("canvas"),width=1080,ctx=canvas.getContext("2d");if(!ctx)return null;
             if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1000))]);
-            const font='17px "Gowun Dodum", sans-serif',lineHeight=24;
+            const font='17px "Pretendard", sans-serif',lineHeight=24;
             const wrap=(text,maxWidth)=>{const words=String(text||"").split(/\s+/),lines=[];let line="";words.forEach(word=>{const candidate=line?line+" "+word:word;if(line&&ctx.measureText(candidate).width>maxWidth){lines.push(line);line=word;}else line=candidate;});if(line)lines.push(line);return lines.length?lines:[""];};
             const rows=[];
             entries.forEach(entry=>{if(entry.isMeal){ctx.font=font;const source=entry.menuItems.length?entry.menuItems:["급식 메뉴를 불러오지 못했습니다."];const lines=source.flatMap(item=>wrap("· "+item,520));rows.push({type:"meal",entry,lines,height:Math.max(112,48+lines.length*lineHeight)});}else rows.push({type:"schedule",entry,height:82});});
             if(options.assessments){ctx.font=font;const lines=assessments.length?assessments.flatMap(task=>[...wrap(`${task.done?"✓ 완료":"○ 미완료"}  ${task.title}${task.subject?" · "+task.subject:""}  ·  마감 ${task.dueDate}`,990),...(task.note?wrap("메모: "+task.note,990):[])]):["오늘 마감인 수행평가가 없습니다."];rows.push({type:"assessments",lines,height:60+lines.length*lineHeight});}
             if(options.weather){const condition=weatherBriefData?.condition||"날씨 정보 없음",location=document.getElementById("weather-location")?.textContent?.trim(),weatherText=weatherBriefData?.condition?`${location&&location!=="위치 확인 중..."?location+" · ":""}${weatherBriefData.temp}°C · ${condition}`:"현재 날씨를 불러오지 못했습니다.";rows.push({type:"weather",lines:wrap(weatherText,990),height:84});}
-            canvas.width=width;canvas.height=150+rows.reduce((sum,row)=>sum+row.height,0)+32;ctx.fillStyle="#111827";ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle="#f8fafc";ctx.font='bold 34px "Gowun Dodum", sans-serif';ctx.fillText("오늘의 시간표",32,52);ctx.fillStyle="#a5b4fc";ctx.font='19px "Gowun Dodum", sans-serif';ctx.fillText(new Intl.DateTimeFormat("ko-KR",{dateStyle:"full"}).format(new Date()),32,88);
-            let y=120;rows.forEach((row,index)=>{const entry=row.entry,cardHeight=row.height-10;if(row.type==="meal"){ctx.fillStyle="#183328";ctx.beginPath();ctx.roundRect(24,y,445,cardHeight,16);ctx.fill();ctx.fillStyle="#0b1019";ctx.beginPath();ctx.roundRect(481,y,width-505,cardHeight,16);ctx.fill();ctx.fillStyle="#a7f3d0";ctx.font='bold 18px "Gowun Dodum", sans-serif';ctx.fillText(entry.label||(String(entry.sh).padStart(2,"0")+":"+String(entry.sm).padStart(2,"0")+"–"+String(entry.eh).padStart(2,"0")+":"+String(entry.em)),42,y+32,405);ctx.fillStyle="#f8fafc";ctx.font='22px "Gowun Dodum", sans-serif';ctx.fillText(String(entry.title||"🍱 급식").replace(/^🍱\s*/,""),42,y+68,405);ctx.fillStyle="#9ca3af";ctx.font='bold 14px "Gowun Dodum", sans-serif';ctx.fillText("오늘의 급식 메뉴",500,y+25);ctx.fillStyle="#f3f4f6";ctx.font=font;row.lines.forEach((line,i)=>ctx.fillText(line,500,y+49+i*lineHeight,530));}else{ctx.fillStyle=row.type==="assessments"?"#30291d":row.type==="weather"?"#1e293b":(index%2?"#1f2937":"#263247");ctx.beginPath();ctx.roundRect(24,y,width-48,cardHeight,16);ctx.fill();ctx.fillStyle=row.type==="assessments"?"#fcd34d":row.type==="weather"?"#7dd3fc":"#a5b4fc";ctx.font='bold 18px "Gowun Dodum", sans-serif';if(row.type==="schedule"){ctx.fillText(entry.label||(String(entry.sh).padStart(2,"0")+":"+String(entry.sm).padStart(2,"0")+"–"+String(entry.eh).padStart(2,"0")+":"+String(entry.em)),44,y+40,210);ctx.fillStyle="#f8fafc";ctx.font='20px "Gowun Dodum", sans-serif';ctx.fillText(String(entry.title||"일정").slice(0,45),280,y+40,745);}else{ctx.fillText(row.type==="assessments"?"오늘의 수행평가":"현재 날씨",44,y+28,980);ctx.fillStyle="#f8fafc";ctx.font=font;row.lines.forEach((line,i)=>ctx.fillText(line,44,y+53+i*lineHeight,980));}}y+=row.height;});
+            canvas.width=width;canvas.height=150+rows.reduce((sum,row)=>sum+row.height,0)+32;ctx.fillStyle="#111827";ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle="#f8fafc";ctx.font='bold 34px "Pretendard", sans-serif';ctx.fillText("오늘의 시간표",32,52);ctx.fillStyle="#a5b4fc";ctx.font='19px "Pretendard", sans-serif';ctx.fillText(new Intl.DateTimeFormat("ko-KR",{dateStyle:"full"}).format(new Date()),32,88);
+            let y=120;rows.forEach((row,index)=>{const entry=row.entry,cardHeight=row.height-10;if(row.type==="meal"){ctx.fillStyle="#183328";ctx.beginPath();ctx.roundRect(24,y,445,cardHeight,16);ctx.fill();ctx.fillStyle="#0b1019";ctx.beginPath();ctx.roundRect(481,y,width-505,cardHeight,16);ctx.fill();ctx.fillStyle="#a7f3d0";ctx.font='bold 18px "Pretendard", sans-serif';ctx.fillText(entry.label||(String(entry.sh).padStart(2,"0")+":"+String(entry.sm).padStart(2,"0")+"–"+String(entry.eh).padStart(2,"0")+":"+String(entry.em)),42,y+32,405);ctx.fillStyle="#f8fafc";ctx.font='22px "Pretendard", sans-serif';ctx.fillText(String(entry.title||"🍱 급식").replace(/^🍱\s*/,""),42,y+68,405);ctx.fillStyle="#9ca3af";ctx.font='bold 14px "Pretendard", sans-serif';ctx.fillText("오늘의 급식 메뉴",500,y+25);ctx.fillStyle="#f3f4f6";ctx.font=font;row.lines.forEach((line,i)=>ctx.fillText(line,500,y+49+i*lineHeight,530));}else{ctx.fillStyle=row.type==="assessments"?"#30291d":row.type==="weather"?"#1e293b":(index%2?"#1f2937":"#263247");ctx.beginPath();ctx.roundRect(24,y,width-48,cardHeight,16);ctx.fill();ctx.fillStyle=row.type==="assessments"?"#fcd34d":row.type==="weather"?"#7dd3fc":"#a5b4fc";ctx.font='bold 18px "Pretendard", sans-serif';if(row.type==="schedule"){ctx.fillText(entry.label||(String(entry.sh).padStart(2,"0")+":"+String(entry.sm).padStart(2,"0")+"–"+String(entry.eh).padStart(2,"0")+":"+String(entry.em)),44,y+40,210);ctx.fillStyle="#f8fafc";ctx.font='20px "Pretendard", sans-serif';ctx.fillText(String(entry.title||"일정").slice(0,45),280,y+40,745);}else{ctx.fillText(row.type==="assessments"?"오늘의 수행평가":"현재 날씨",44,y+28,980);ctx.fillStyle="#f8fafc";ctx.font=font;row.lines.forEach((line,i)=>ctx.fillText(line,44,y+53+i*lineHeight,980));}}y+=row.height;});
             return new Promise(resolve=>canvas.toBlob(blob=>resolve(blob||null),"image/png"));
         }        async function saveTimetableImage() {
             const blob=await createTimetableImageBlob();
@@ -1286,7 +1311,6 @@
                 console.warn('시간표 공유 실패',error); showCustomModal({message:'바로 공유하지 못했습니다. 이미지 저장 후 공유 메뉴에서 선택해주세요.'});
             }
         }
-        function registerPwa(){if("serviceWorker"in navigator&&(location.protocol==="https:"||(location.hostname==="localhost"||location.hostname==="127.0.0.1")))navigator.serviceWorker.register("./service-worker.js").catch(console.warn);}
         function readDataCache(key,maxAge){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&v.savedAt&&Date.now()-v.savedAt<=maxAge?v:null;}catch(_){return null;}}
         async function fetchCachedJson(url,key,validate,maxAge){try{const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const data=await r.json();if(data?.RESULT?.CODE && data.RESULT.CODE!=="INFO-200")throw Error(String(data.RESULT.CODE)+": "+String(data.RESULT.MESSAGE||"NEIS 요청 오류"));if(!validate(data))throw Error("API_RESPONSE_INVALID");const v={savedAt:Date.now(),data};try{localStorage.setItem(key,JSON.stringify(v));}catch(e){console.warn("오프라인 저장 실패",e);}return{data,offline:false,savedAt:v.savedAt};}catch(e){const v=readDataCache(key,maxAge);if(v)return{data:v.data,offline:true,savedAt:v.savedAt};throw e;}}
         function neisUserError(error,resource){const detail=String(error?.message||"");if(/ERROR-(?:300|290)|invalid|school|기관코드|학교코드/i.test(detail))return `학교 또는 지역 코드가 확인되지 않아 ${resource}를 가져오지 못했습니다. 설정에서 학교를 다시 검색해 저장해주세요.`;if(detail.includes('API_RESPONSE_INVALID')||detail.includes('Unexpected token'))return `NEIS ${resource} 응답 형식이 예상과 달라 표시하지 못했습니다. 잠시 뒤 다시 시도해주세요.`;if(/HTTP 5|Failed to fetch|NetworkError|Load failed/i.test(detail))return `${resource} 서버 또는 네트워크에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도해주세요.`;return `${resource} 정보를 가져오지 못했습니다. 학교 설정과 네트워크 연결을 확인한 뒤 다시 시도해주세요.`;}
@@ -1333,6 +1357,7 @@
         function setTheme(theme) {
             const selectedTheme = theme === 'light' ? 'light' : 'dark';
             document.documentElement.dataset.theme = selectedTheme;
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', selectedTheme === 'light' ? '#edf1f7' : '#111827');
             try { localStorage.setItem('adkTheme', selectedTheme); } catch (error) { console.warn('테마 설정을 저장하지 못했습니다.', error); }
             document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selectedTheme)));
         }
@@ -1345,13 +1370,13 @@
                 indicator.setAttribute('aria-hidden', 'true');
                 picker.prepend(indicator);
                 const syncIndicator = (button = buttons.find(item => item.getAttribute('aria-pressed') === 'true')) => {
-                    if (!button) return;
+                    if (!button || dragging) return;
                     const pickerRect = picker.getBoundingClientRect();
                     const buttonRect = button.getBoundingClientRect();
                     indicator.style.left = `${buttonRect.left - pickerRect.left - picker.clientLeft}px`;
                     indicator.style.width = `${buttonRect.width}px`;
                 };
-                let pointerId = null, startX = 0, dragging = false, suppressClickUntil = 0;
+                let pointerId = null, startX = 0, startLeft = 0, dragging = false, suppressClickUntil = 0;
                 syncIndicator();
                 if (window.ResizeObserver) new ResizeObserver(() => syncIndicator()).observe(picker);
                 picker.addEventListener('click', event => {
@@ -1363,13 +1388,16 @@
                 picker.addEventListener('pointerdown', event => {
                     const activeButton = event.target.closest('.theme-choice[aria-pressed="true"]');
                     if (!activeButton || (event.button !== undefined && event.button !== 0)) return;
-                    pointerId = event.pointerId; startX = event.clientX; dragging = false;
+                    pointerId = event.pointerId; startX = event.clientX; startLeft = indicator.offsetLeft; dragging = false;
                     picker.setPointerCapture(event.pointerId);
                 });
                 picker.addEventListener('pointermove', event => {
                     if (event.pointerId !== pointerId) return;
-                    if (Math.abs(event.clientX - startX) > 4) { dragging = true; event.preventDefault(); }
+                    if (Math.abs(event.clientX - startX) > 4) { dragging = true; indicator.classList.add('dragging'); event.preventDefault(); }
                     if (!dragging) return;
+                    const minLeft = buttons[0].offsetLeft;
+                    const maxLeft = buttons[buttons.length - 1].offsetLeft;
+                    indicator.style.left = `${Math.max(minLeft, Math.min(maxLeft, startLeft + event.clientX - startX))}px`;
                     const target = buttons.find(button => {
                         const rect = button.getBoundingClientRect();
                         return event.clientX >= rect.left && event.clientX <= rect.right;
@@ -1383,6 +1411,7 @@
                     if (event.pointerId !== pointerId) return;
                     if (dragging) suppressClickUntil = Date.now() + 120;
                     pointerId = null; dragging = false;
+                    indicator.classList.remove('dragging');
                     requestAnimationFrame(() => syncIndicator());
                 };
                 picker.addEventListener('pointerup', endDrag);
@@ -1398,7 +1427,7 @@
             window.visualViewport?.addEventListener('scroll', updateAppViewportHeight, {passive:true});
             window.addEventListener('orientationchange', updateAppViewportHeight, {passive:true});
             setTheme(document.documentElement.dataset.theme || 'dark'); initTimetableShareOptions(); setupSegmentedToggleDrag();
-            registerPwa(); renderAssessmentTasks(); renderExamDdayWidget(); updateAssessmentNotificationButton(); checkAssessmentNotifications();
+            renderAssessmentTasks(); renderExamDdayWidget(); updateAssessmentNotificationButton(); checkAssessmentNotifications();
             assessmentNoticeTimer = setInterval(checkAssessmentNotifications, 60000);
             document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
             const classSelect = document.getElementById('input-class');

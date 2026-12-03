@@ -1,0 +1,14 @@
+{
+  "name": "adk-dash-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tailwindcss -i ./styles/tailwind.css -o ./assets/tailwind.css --minify && esbuild src/liquid-glass/adapter.ts --bundle --minify --format=iife --target=es2020 --outfile=assets/glass.js",
+    "build:css": "tailwindcss -i ./styles/tailwind.css -o ./assets/tailwind.css --minify",
+    "build:glass": "esbuild src/liquid-glass/adapter.ts --bundle --minify --format=iife --target=es2020 --outfile=assets/glass.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "esbuild": "0.25.12"
+  }
+}
